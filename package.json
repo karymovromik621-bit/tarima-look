@@ -1,0 +1,7 @@
+{
+  "name": "tarima-look",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tarima Look: AI stage look picker for bikini fitness competitors",
+  "engines": { "node": ">=18" }
+}

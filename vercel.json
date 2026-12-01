@@ -1,0 +1,15 @@
+{
+  "functions": {
+    "api/look.js": {
+      "maxDuration": 200,
+      "includeFiles": "bikinis/**"
+    },
+    "api/check.js": {
+      "maxDuration": 40,
+      "includeFiles": "bikinis/**"
+    },
+    "api/makeup.js": {
+      "maxDuration": 30
+    }
+  }
+}
