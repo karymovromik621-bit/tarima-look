@@ -643,10 +643,10 @@ html.intro-open,body.intro-open{overflow:hidden}
 
 <!-- 5 -->
 <section class="step" data-step="4" hidden>
-  <div class="head"><span class="eyebrow">Paso 5 · Tus looks</span><h2 id="looksTitle">Te preparamos 4 looks</h2><p class="lede">Cada look combina bikini, tacones, peinado, maquillaje y bronceado que cumplen tu reglamento y tu presupuesto. La IA genera una foto tuya con cada uno.</p></div>
+  <div class="head"><span class="eyebrow">Paso 5 · Tus looks</span><h2 id="looksTitle">Te preparamos 2 looks</h2><p class="lede">Cada look combina bikini, tacones, peinado, maquillaje y bronceado que cumplen tu reglamento y tu presupuesto. La IA genera una foto tuya con cada uno.</p></div>
   <div class="gen" id="gen" role="status"></div>
   <div class="lookgrid" id="lookgrid"></div>
-  <div class="row"><button class="btn ghost" id="more">Generar 4 variantes más</button></div>
+  <div class="row"><button class="btn ghost" id="more">Generar 2 variantes más</button></div>
   <p class="note">La IA viste tu foto con el bikini real de la tienda, tacones y joyería; luego aplica peinado, maquillaje y el tono Pro Tan. Otra IA revisa que tu cara y tu figura no cambien. Sin foto verás una vista simulada.</p>
 </section>
 
@@ -1227,17 +1227,17 @@ function buildLooks(seed){
   const fit=(b,k)=>(b.cols[0]===k?4:b.cols.includes(k)?2:0)+(b.p<=p.budget?2:-2)+b.cols.filter(c=>su.includes(c)).length*.5+b.cols.filter(c=>S.likes.includes(c)).length*.7;
   const out=[];
   const picks=seed===0?S.picks.map(id=>find("bikini",id)).filter(Boolean):[];
-  for(let i=0;i<4;i++){
+  for(let i=0;i<N_LOOKS;i++){
     let b,k;
     if(picks[i]){b=picks[i];k=b.cols.find(c=>S.try.includes(c))||b.c}
-    else{k=S.try[(seed*4+i)%S.try.length];
+    else{k=S.try[(seed*N_LOOKS+i)%S.try.length];
       let list=pool.filter(b=>b.cols.includes(k)&&!used.has(b.id));if(!list.length)list=pool.filter(b=>!used.has(b.id));if(!list.length)list=pool;
       b=list.slice().sort((x,y)=>fit(y,k)+(x.sport&&y.sport===["fc","sh","cx"][i%3]?3:0)-fit(x,k)-(x.sport===["fc","sh","cx"][i%3]?3:0))[0]}
     used.add(b.id);
     const fav=S.likes.includes(k),good=su.includes(k);
     const why=[picks[i]?"Elegido por ti en el catálogo":null,fav&&good?`${COLORS[k].n}: tu favorito y favorece tu tono`:fav?`${COLORS[k].n}: tu color favorito`:good?`${COLORS[k].n} favorece tu tono`:`${COLORS[k].n} como contraste`,
       b.p==null?"conjunto a medida (cotización)":b.p<=p.budget?"dentro de presupuesto":"supera tu presupuesto",p.cat==="fitmodel"?(ok.length?"cumple Fit Model":"⚠ con cristales: no permitido en Fit Model"):p.cat==="sportmodel"?"ropa deportiva Sport Model":CUT_N[p.cat]?`diseño Master Bikinis con corte ${CUT_N[p.cat]}`:null].filter(Boolean).join(" · ");
-    out.push({bikini:b.id,color:k,heels:isSport()?(i%2?"s2":"s1"):(i%2?"h2":"h1"),hair:hairs[(seed*4+i)%hairs.length],makeup:mks[(i+seed)%4],tan:S.tanSel,jewelry:isSport()?(i%2?"j4":"j3"):(i%2?"j2":"j1"),
+    out.push({bikini:b.id,color:k,heels:isSport()?(i%2?"s2":"s1"):(i%2?"h2":"h1"),hair:hairs[(seed*N_LOOKS+i)%hairs.length],makeup:mks[(i+seed)%4],tan:S.tanSel,jewelry:isSport()?(i%2?"j4":"j3"):(i%2?"j2":"j1"),
       match:Math.max(60,Math.min(98,Math.round(70+fit(b,k)*3+(fav?4:0)-i))),why,step:0,ready:false});
   }
   const ps=S.preset;
@@ -1246,6 +1246,7 @@ function buildLooks(seed){
     S.preset=null}
   return out;
 }
+const N_LOOKS=2; // looks per round (each costs several AI calls)
 const GEN_STEPS=["bikini","tacones","peinado y bronceado","maquillaje en tu rostro","revisión"];
 async function runGeneration(){
   if(S.generating)return;S.generating=true;
